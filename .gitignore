@@ -1,0 +1,5 @@
+.agents/
+.codex/
+.paper_read/
+.qa-*.png
+test-calculator.cjs

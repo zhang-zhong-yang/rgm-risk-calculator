@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="胃癌部分切除术后残胃恶性病变风险分层计算器">
+  <title>残胃恶性病变风险计算器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#calculator">跳到计算器</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path d="M24 6a18 18 0 1 0 18 18A18 18 0 0 0 24 6Z" fill="none" stroke="currentColor" stroke-width="3"/>
+          <path d="M24 15v18M15 24h18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <p class="eyebrow">临床研究工具</p>
+        <h1>残胃恶性病变风险计算器</h1>
+        <p class="subtitle">基于 Fine–Gray 竞争风险模型的术后风险分层</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-note" aria-label="工具说明">
+      <div class="hero-note__icon" aria-hidden="true">i</div>
+      <div>
+        <h2>计算前请确认适用范围</h2>
+        <p>适用于年龄超过18岁、胃腺癌根治性近端或远端胃部分切除、保留残胃，且术后至少存活12个月的患者。模型预测结局为残胃恶性病变，包括残胃或吻合口局部腔内复发及残胃新发原发癌。</p>
+      </div>
+    </section>
+
+    <div class="privacy-strip">
+      <span class="privacy-strip__dot" aria-hidden="true"></span>
+      <strong>隐私保护：</strong>全部计算均在当前浏览器内完成，不上传、不保存任何患者资料。
+    </div>
+
+    <div class="layout-grid">
+      <section class="card calculator-card" id="calculator" aria-labelledby="calculator-title">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">第 1 步</p>
+            <h2 id="calculator-title">填写患者资料</h2>
+          </div>
+          <p class="required-note"><span aria-hidden="true">*</span> 为必填项</p>
+        </div>
+
+        <form id="risk-form" novalidate>
+          <fieldset class="eligibility-box">
+            <legend>适用条件确认</legend>
+            <label class="check-row" for="eligibility">
+              <input type="checkbox" id="eligibility" name="eligibility" required>
+              <span class="custom-check" aria-hidden="true"></span>
+              <span>我确认患者为成年胃腺癌患者，接受根治性近端或远端胃部分切除并保留残胃，且术后已存活至少12个月。</span>
+            </label>
+            <p class="field-error" id="eligibility-error"></p>
+          </fieldset>
+
+          <div class="form-section">
+            <h3>基本及临床信息</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="age">胃癌手术时年龄 <span>*</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="age" name="age" min="18.01" max="120" step="1" inputmode="numeric" placeholder="例如：58" required>
+                  <span>岁</span>
+                </div>
+                <p class="field-hint">须大于18岁</p>
+                <p class="field-error" id="age-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="sex">生物学性别 <span>*</span></label>
+                <select id="sex" name="sex" required>
+                  <option value="">请选择</option>
+                  <option value="male">男性</option>
+                  <option value="female">女性</option>
+                </select>
+                <p class="field-error" id="sex-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="gastrectomy">胃切除类型 <span>*</span></label>
+                <select id="gastrectomy" name="gastrectomy" required>
+                  <option value="">请选择</option>
+                  <option value="proximal">近端胃切除</option>
+                  <option value="distal">远端胃切除</option>
+                </select>
+                <p class="field-error" id="gastrectomy-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="stage">术后病理 pTNM 分期 <span>*</span></label>
+                <select id="stage" name="stage" required>
+                  <option value="">请选择</option>
+                  <option value="1">I 期</option>
+                  <option value="2">II 期</option>
+                  <option value="3">III 期</option>
+                </select>
+                <p class="field-hint">AJCC 第8版</p>
+                <p class="field-error" id="stage-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="hypertension">术前高血压病史 <span>*</span></label>
+                <select id="hypertension" name="hypertension" required>
+                  <option value="">请选择</option>
+                  <option value="0">无</option>
+                  <option value="1">有</option>
+                </select>
+                <p class="field-error" id="hypertension-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="diabetes">术前糖尿病病史 <span>*</span></label>
+                <select id="diabetes" name="diabetes" required>
+                  <option value="">请选择</option>
+                  <option value="0">无</option>
+                  <option value="1">有</option>
+                </select>
+                <p class="field-error" id="diabetes-error"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="subsection-title">
+              <h3>术前基线检测指标</h3>
+              <span>使用手术前最近一次结果</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="ca199">CA19-9 <span>*</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="ca199" name="ca199" min="0" step="any" inputmode="decimal" placeholder="例如：18.6" required>
+                  <span>U/mL</span>
+                </div>
+                <p class="field-error" id="ca199-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="bmi">BMI <span>*</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="bmi" name="bmi" min="0.01" step="any" inputmode="decimal" placeholder="例如：22.9" required>
+                  <span>kg/m²</span>
+                </div>
+                <p class="field-error" id="bmi-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="lmr">LMR <span>*</span></label>
+                <input type="number" id="lmr" name="lmr" min="0" step="any" inputmode="decimal" placeholder="例如：4.42" required>
+                <p class="field-hint">淋巴细胞/单核细胞比值</p>
+                <p class="field-error" id="lmr-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="platelet">血小板计数 <span>*</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="platelet" name="platelet" min="0.01" step="any" inputmode="decimal" placeholder="例如：208" required>
+                  <span>×10⁹/L</span>
+                </div>
+                <p class="field-error" id="platelet-error"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-alert" id="form-alert" role="alert" hidden></div>
+
+          <div class="form-actions">
+            <button class="button button--primary" type="submit">
+              <span>计算风险</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="button button--secondary" type="reset">重新填写</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-column">
+        <section class="card guide-card" aria-labelledby="guide-title">
+          <p class="step-label">计算说明</p>
+          <h2 id="guide-title">结果如何解读</h2>
+          <div class="risk-legend">
+            <div><span class="risk-dot risk-dot--low"></span><strong>低危</strong><small>LP ≤ 0.624</small></div>
+            <div><span class="risk-dot risk-dot--mid"></span><strong>中危</strong><small>0.624 &lt; LP ≤ 1.423</small></div>
+            <div><span class="risk-dot risk-dot--high"></span><strong>高危</strong><small>LP &gt; 1.423</small></div>
+          </div>
+          <p class="guide-copy">线性预测值（LP）越高，代表在该模型中观察到的残胃恶性病变累计发生风险越高。</p>
+        </section>
+
+        <section class="card model-card" aria-labelledby="model-title">
+          <h2 id="model-title">模型信息</h2>
+          <dl>
+            <div><dt>模型类型</dt><dd>Fine–Gray 竞争风险模型</dd></div>
+            <div><dt>建模样本</dt><dd>6,250 例</dd></div>
+            <div><dt>内部验证</dt><dd>1,000 次 Bootstrap</dd></div>
+            <div><dt>当前状态</dt><dd>尚需外部验证</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+
+    <section class="result-section" id="result-section" aria-labelledby="result-title" aria-live="polite" hidden tabindex="-1">
+      <div class="result-header">
+        <div>
+          <p class="step-label">第 2 步</p>
+          <h2 id="result-title">风险评估结果</h2>
+        </div>
+        <button class="text-button" id="print-result" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          打印结果
+        </button>
+      </div>
+
+      <div class="result-summary">
+        <div class="score-panel">
+          <span>线性预测值（LP）</span>
+          <strong id="lp-score">—</strong>
+          <small>内部使用完整精度计算</small>
+        </div>
+        <div class="risk-panel" id="risk-panel">
+          <span>风险分组</span>
+          <strong id="risk-label">—</strong>
+          <p id="risk-description"></p>
+        </div>
+      </div>
+
+      <div class="incidence-block">
+        <div class="subsection-title">
+          <h3>同风险组队列参考累计发生率</h3>
+          <span>不是该患者的精确个人概率</span>
+        </div>
+        <div class="incidence-grid" id="incidence-grid"></div>
+      </div>
+
+      <details class="calculation-details">
+        <summary>查看本次计算明细</summary>
+        <div class="details-content">
+          <p id="formula-display"></p>
+          <div class="contribution-table-wrap">
+            <table>
+              <thead><tr><th>变量</th><th>输入/编码</th><th>对LP的贡献</th></tr></thead>
+              <tbody id="contribution-body"></tbody>
+              <tfoot><tr><th colspan="2">LP合计</th><th id="contribution-total"></th></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <div class="result-caution">
+        <strong>重要提示</strong>
+        <p>本结果仅用于科研及辅助风险分层，不能替代临床判断，也不能单独用于确定胃镜随访间隔或制定诊疗方案。</p>
+      </div>
+    </section>
+
+    <section class="limitations" aria-labelledby="limitations-title">
+      <h2 id="limitations-title">使用限制</h2>
+      <div class="limitations-grid">
+        <p><strong>结局范围：</strong>预测残胃或吻合口局部腔内复发与残胃新发原发癌组成的复合结局，不预测食管癌。</p>
+        <p><strong>验证范围：</strong>模型目前仅完成内部验证，外部人群中的准确性和临床效用仍需进一步研究。</p>
+        <p><strong>数值外推：</strong>明显偏离建模队列特征的患者，其计算结果可能不稳定，应谨慎解释。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>残胃恶性病变风险计算器 · 研究用途</p>
+    <p>版本 1.0 · 计算在本地浏览器完成</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
