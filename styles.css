@@ -29,6 +29,7 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
+  overflow-x: hidden;
   color: var(--ink);
   background: linear-gradient(180deg, #edf6f5 0, #f8fbfb 280px, #f8fbfb 100%);
   font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
@@ -71,6 +72,9 @@ button { cursor: pointer; }
   gap: 20px;
   align-items: center;
 }
+
+.header-inner > div:last-child, .hero-note > div, .check-row > span:last-child, .field { min-width: 0; }
+.hero-note p, .privacy-strip, .check-row > span:last-child { overflow-wrap: anywhere; }
 
 .brand-mark {
   display: grid;
@@ -160,6 +164,11 @@ main { padding: 28px 0 64px; }
   grid-template-columns: minmax(0, 1fr) 310px;
   gap: 22px;
   align-items: start;
+}
+
+main, .layout-grid, .calculator-card, form, .form-section, .form-grid, .field, .hero-note, .privacy-strip {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card, .result-section, .limitations {
@@ -484,14 +493,14 @@ footer {
 footer p { margin: 0; }
 
 @media (max-width: 900px) {
-  .layout-grid { grid-template-columns: 1fr; }
+  .layout-grid { grid-template-columns: minmax(0, 1fr); }
   .side-column { grid-template-columns: 1fr 1fr; }
   .limitations-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
   .site-header { padding: 30px 18px 27px; }
-  .header-inner, main, footer { width: min(100% - 28px, 1180px); }
+  .header-inner, main, footer { width: calc(100% - 28px); max-width: 1180px; }
   .brand-mark { flex-basis: 50px; width: 50px; height: 50px; border-radius: 14px; }
   .brand-mark svg { width: 34px; }
   .subtitle { font-size: 0.88rem; }

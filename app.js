@@ -2,34 +2,38 @@
   "use strict";
 
   const COEFFICIENTS = Object.freeze({
-    distalGastrectomy: -0.315885,
-    hypertension: 0.285510,
-    stageII: 0.468246,
-    stageIII: 1.127607,
-    female: -0.215867,
-    age: 0.004986,
-    diabetes: 0.274052,
-    logCA199: 0.074165,
-    bmi: 0.021355,
-    lmr: 0.003634,
-    platelet: -0.001101
+    distalGastrectomy: -0.329146107199789,
+    hypertension: 0.259222103902265,
+    stageII: 0.418999395256503,
+    stageIII: 1.07998725816753,
+    female: -0.233885509482499,
+    age: 0.00614712429501161,
+    diabetes: 0.252060773741624,
+    logCA199: 0.0812218009178297,
+    bmi: 0.027407058940154,
+    adjuvantChemotherapy: 0.0987180694290726
+  });
+
+  const CUTPOINTS = Object.freeze({
+    lowToIntermediate: 1.09185655242352,
+    intermediateToHigh: 1.80834106236622
   });
 
   const RISK_GROUPS = Object.freeze({
     low: {
       label: "低危",
-      description: "LP不高于0.624，属于模型定义的低危组。",
-      incidence: { 3: 0.57, 5: 0.84, 10: 1.69, 15: 1.87 }
+      description: "LP不高于1.092，属于模型定义的低危组。",
+      incidence: { 3: 0.52, 5: 0.77, 10: 1.62, 15: 1.79 }
     },
     mid: {
       label: "中危",
-      description: "LP高于0.624且不高于1.423，属于模型定义的中危组。",
-      incidence: { 3: 1.40, 5: 2.35, 10: 3.82, 15: 4.16 }
+      description: "LP高于1.092且不高于1.808，属于模型定义的中危组。",
+      incidence: { 3: 1.39, 5: 2.16, 10: 3.75, 15: 4.25 }
     },
     high: {
       label: "高危",
-      description: "LP高于1.423，属于模型定义的高危组。",
-      incidence: { 3: 4.15, 5: 5.16, 10: 7.01, 15: 8.29 }
+      description: "LP高于1.808，属于模型定义的高危组。",
+      incidence: { 3: 3.89, 5: 5.19, 10: 6.84, 15: 7.87 }
     }
   });
 
@@ -54,8 +58,7 @@
       diabetes: numberValue("diabetes"),
       ca199: numberValue("ca199"),
       bmi: numberValue("bmi"),
-      lmr: numberValue("lmr"),
-      platelet: numberValue("platelet"),
+      adjuvantChemotherapy: numberValue("adjuvant-chemotherapy"),
       distalGastrectomy: document.getElementById("gastrectomy").value === "distal" ? 1 : 0,
       female: document.getElementById("sex").value === "female" ? 1 : 0,
       stageII: stage === "2" ? 1 : 0,
@@ -98,7 +101,7 @@
       }
     });
 
-    [["hypertension", values.hypertension], ["diabetes", values.diabetes]].forEach(([id, value]) => {
+    [["hypertension", values.hypertension], ["diabetes", values.diabetes], ["adjuvant-chemotherapy", values.adjuvantChemotherapy]].forEach(([id, value]) => {
       if (!(value === 0 || value === 1)) {
         setError(id, "请选择一项。");
         errors.push(id);
@@ -113,15 +116,6 @@
       setError("bmi", "请输入大于0的BMI数值。");
       errors.push("bmi");
     }
-    if (!Number.isFinite(values.lmr) || values.lmr < 0) {
-      setError("lmr", "请输入不小于0的LMR数值。");
-      errors.push("lmr");
-    }
-    if (!Number.isFinite(values.platelet) || values.platelet <= 0) {
-      setError("platelet", "请输入大于0的血小板计数。");
-      errors.push("platelet");
-    }
-
     if (errors.length) {
       formAlert.textContent = "部分信息缺失或格式不正确，请检查标红项目后重新计算。";
       formAlert.hidden = false;
@@ -133,8 +127,6 @@
     if (values.age > 100) warnings.push("年龄超过100岁");
     if (values.bmi < 10 || values.bmi > 70) warnings.push("BMI明显偏离常见范围");
     if (values.ca199 > 100000) warnings.push("CA19-9超过100,000 U/mL");
-    if (values.lmr > 50) warnings.push("LMR超过50");
-    if (values.platelet > 2000) warnings.push("血小板计数超过2,000×10⁹/L");
 
     if (warnings.length) {
       formAlert.textContent = `请核对：${warnings.join("、")}。如数据无误仍可计算，但结果可能属于模型外推，应谨慎解释。`;
@@ -154,8 +146,7 @@
       ["糖尿病", values.diabetes, COEFFICIENTS.diabetes * values.diabetes],
       ["ln(CA19-9+1)", Math.log(values.ca199 + 1).toFixed(6), COEFFICIENTS.logCA199 * Math.log(values.ca199 + 1)],
       ["BMI", values.bmi, COEFFICIENTS.bmi * values.bmi],
-      ["LMR", values.lmr, COEFFICIENTS.lmr * values.lmr],
-      ["血小板计数", values.platelet, COEFFICIENTS.platelet * values.platelet]
+      ["术后辅助化疗", values.adjuvantChemotherapy, COEFFICIENTS.adjuvantChemotherapy * values.adjuvantChemotherapy]
     ];
 
     const lp = contributions.reduce((sum, row) => sum + row[2], 0);
@@ -163,8 +154,8 @@
   }
 
   function riskKey(lp) {
-    if (lp <= 0.624) return "low";
-    if (lp <= 1.423) return "mid";
+    if (lp <= CUTPOINTS.lowToIntermediate) return "low";
+    if (lp <= CUTPOINTS.intermediateToHigh) return "mid";
     return "high";
   }
 
@@ -181,7 +172,7 @@
       .join("");
 
     document.getElementById("formula-display").textContent =
-      "LP = −0.315885×远端胃切除 + 0.285510×高血压 + 0.468246×pTNM II期 + 1.127607×pTNM III期 − 0.215867×女性 + 0.004986×年龄 + 0.274052×糖尿病 + 0.074165×ln(CA19-9+1) + 0.021355×BMI + 0.003634×LMR − 0.001101×血小板计数";
+      "LP = −0.329146×远端胃切除 + 0.259222×高血压 + 0.418999×pTNM II期 + 1.079987×pTNM III期 − 0.233886×女性 + 0.006147×年龄 + 0.252061×糖尿病 + 0.081222×ln(CA19-9+1) + 0.027407×BMI + 0.098718×术后辅助化疗";
 
     document.getElementById("contribution-body").innerHTML = calculation.contributions
       .map(([name, value, contribution]) => `<tr><td>${name}</td><td>${value}</td><td>${contribution >= 0 ? "+" : ""}${contribution.toFixed(6)}</td></tr>`)
@@ -219,5 +210,5 @@
 
   document.getElementById("print-result").addEventListener("click", () => window.print());
 
-  window.RGMCalculator = Object.freeze({ calculate, riskKey, coefficients: COEFFICIENTS, riskGroups: RISK_GROUPS });
+  window.RGMCalculator = Object.freeze({ calculate, riskKey, coefficients: COEFFICIENTS, cutpoints: CUTPOINTS, riskGroups: RISK_GROUPS });
 })();
